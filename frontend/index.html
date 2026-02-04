@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIORIZZ | Global Chauffeur Service</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { blacklane: '#191919', accent: '#ff6b00', lightgray: '#f5f5f5' },
+                    fontFamily: { sans: ['Helvetica Neue', 'Arial', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hero-bg { background-image: url('https://images.unsplash.com/photo-1562426524-748981442b15?q=80&w=2070&auto=format&fit=crop'); background-size: cover; background-position: center; }
+        .tab-active { color: #191919; border-bottom: 2px solid #191919; font-weight: 600; }
+        .tab-inactive { color: #6b7280; border-bottom: 2px solid transparent; }
+    </style>
+</head>
+<body class="font-sans text-blacklane flex flex-col min-h-screen bg-white">
+
+    <nav class="bg-white py-4 px-6 fixed w-full z-50 shadow-sm flex justify-between items-center">
+        <div class="flex items-center gap-10">
+            <a href="index.html" class="text-2xl font-black tracking-widest uppercase flex items-center gap-2">
+                GIORIZZ <span class="text-accent text-xs align-top hidden md:inline-block font-normal tracking-normal normal-case">Global Service</span>
+            </a>
+            <div class="hidden md:flex gap-6 text-sm font-medium text-gray-600">
+                <a href="#" class="text-black font-bold">Book</a>
+                <a href="fleet.html" class="hover:text-black transition">Fleet</a>
+                <a href="partner.html" class="hover:text-black transition">Partners</a>
+            </div>
+        </div>
+        <div class="flex items-center gap-4 text-sm font-medium">
+            <button class="flex items-center gap-2 hover:text-accent"><i class="fas fa-globe"></i> EN</button>
+            <button class="flex items-center gap-2 border border-gray-300 px-5 py-2 rounded hover:bg-black hover:text-white transition-all" onclick="window.location.href='client-login.html'"><i class="fas fa-user"></i> Sign in</button>
+        </div>
+    </nav>
+
+    <div class="relative h-[90vh] hero-bg flex items-center justify-center md:justify-end md:pr-24">
+        <div class="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/50"></div>
+
+        <div class="relative bg-white rounded shadow-2xl w-full max-w-[450px] mx-4 overflow-hidden z-10 mt-16">
+            <div class="bg-blacklane text-white p-4 text-center flex justify-between items-center px-6">
+                <h3 class="font-bold text-lg tracking-wide uppercase">Book Your Ride</h3>
+                <i class="fas fa-car-side text-accent"></i>
+            </div>
+
+            <div class="p-6 pt-4">
+                <div class="flex gap-6 mb-6 text-sm border-b border-gray-200 pb-1">
+                    <button onclick="switchType('oneway')" id="btn-oneway" class="tab-active pb-2 transition-all">One Way</button>
+                    <button onclick="switchType('hourly')" id="btn-hourly" class="tab-inactive pb-2 transition-all">By the Hour</button>
+                </div>
+
+                <form onsubmit="event.preventDefault(); goToStep2();" class="space-y-4">
+                    <div class="relative group">
+                        <i class="fas fa-map-marker-alt absolute left-4 top-3.5 text-gray-400 group-focus-within:text-accent transition"></i>
+                        <input type="text" id="pickup" required placeholder="From (Address, Airport, Hotel...)" class="w-full bg-gray-50 p-3 pl-12 rounded border border-gray-200 focus:bg-white focus:border-accent outline-none font-medium placeholder-gray-400">
+                    </div>
+
+                    <div class="relative group" id="dropoff-group">
+                        <i class="fas fa-location-arrow absolute left-4 top-3.5 text-gray-400 group-focus-within:text-accent transition"></i>
+                        <input type="text" id="dropoff" placeholder="To (Address, Airport, Hotel...)" class="w-full bg-gray-50 p-3 pl-12 rounded border border-gray-200 focus:bg-white focus:border-accent outline-none font-medium placeholder-gray-400">
+                    </div>
+
+                    <div class="flex gap-3">
+                        <div class="relative flex-1 group">
+                            <input type="date" id="date" required class="w-full bg-gray-50 p-3 rounded border border-gray-200 focus:bg-white focus:border-accent outline-none font-medium text-gray-600">
+                        </div>
+                        <div class="relative w-1/3 group">
+                            <select id="time" class="w-full bg-gray-50 p-3 rounded border border-gray-200 focus:bg-white focus:border-accent outline-none font-medium text-gray-600">
+                                <option value="06:00">06:00</option>
+                                <option value="08:00" selected>08:00</option>
+                                <option value="12:00">12:00</option>
+                                <option value="18:00">18:00</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-accent hover:bg-orange-600 text-white font-bold py-4 rounded mt-2 transition shadow-lg flex justify-center items-center gap-2">
+                        SEARCH RIDES <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-blacklane text-white py-16 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-4 gap-12 text-sm">
+            <div class="col-span-1 md:col-span-1">
+                <h4 class="text-2xl font-black mb-6 text-white tracking-widest">GIORIZZ</h4>
+                <p class="text-gray-400 leading-relaxed mb-6">The new standard for luxury mobility in Sicily, Italy and worldwide.</p>
+                <div class="flex gap-4">
+                    <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-instagram text-xl"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-linkedin text-xl"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-facebook text-xl"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-bold mb-6 text-white uppercase tracking-wider text-xs">Services</h4>
+                <ul class="space-y-3 text-gray-400">
+                    <li><a href="#" class="hover:text-accent transition">Airport Transfers</a></li>
+                    <li><a href="#" class="hover:text-accent transition">Hourly Service</a></li>
+                    <li><a href="#" class="hover:text-accent transition">Events & Weddings</a></li>
+                    <li><a href="#" class="hover:text-accent transition">Private Jets (Request)</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-6 text-white uppercase tracking-wider text-xs">Company</h4>
+                <ul class="space-y-3 text-gray-400">
+                    <li><a href="#" class="hover:text-accent transition">About Us</a></li>
+                    <li><a href="#" class="hover:text-accent transition">Careers</a></li>
+                    <li><a href="partner.html" class="hover:text-accent transition">Become a Partner</a></li>
+                    <li><a href="terms.html" class="hover:text-accent transition">Terms & Conditions</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-6 text-white uppercase tracking-wider text-xs">Download App</h4>
+                <div class="flex flex-col gap-3">
+                    <button class="bg-gray-800 px-4 py-2 rounded border border-gray-700 hover:border-white hover:bg-gray-700 flex items-center justify-center gap-2 transition">
+                        <i class="fab fa-apple text-xl"></i> <span class="text-xs text-left">App Store</span>
+                    </button>
+                    <button class="bg-gray-800 px-4 py-2 rounded border border-gray-700 hover:border-white hover:bg-gray-700 flex items-center justify-center gap-2 transition">
+                        <i class="fab fa-google-play text-xl"></i> <span class="text-xs text-left">Google Play</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-6xl mx-auto px-6 mt-16 pt-8 border-t border-gray-800 text-center text-xs text-gray-500">
+            <p>&copy; 2026 GIORIZZ Global Service. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('date').valueAsDate = new Date();
+        function switchType(type) {
+            const btnOne = document.getElementById('btn-oneway');
+            const btnHour = document.getElementById('btn-hourly');
+            const dropoff = document.getElementById('dropoff-group');
+            if(type === 'oneway') {
+                btnOne.className = 'tab-active pb-2 transition-all';
+                btnHour.className = 'tab-inactive pb-2 transition-all';
+                dropoff.classList.remove('hidden');
+            } else {
+                btnOne.className = 'tab-inactive pb-2 transition-all';
+                btnHour.className = 'tab-active pb-2 transition-all';
+                dropoff.classList.add('hidden');
+                document.getElementById('dropoff').value = '';
+            }
+        }
+        function goToStep2() {
+            const pickup = document.getElementById('pickup').value;
+            const dropoff = document.getElementById('dropoff').value;
+            const date = document.getElementById('date').value;
+            const time = document.getElementById('time').value;
+            const airportKeywords = ['airport', 'aeroporto', 'fiumicino', 'malpensa', 'linate', 'fontanarossa', 'punta raisi'];
+            const isAirportPickup = airportKeywords.some(keyword => pickup.toLowerCase().includes(keyword));
+            const tripData = { pickup, dropoff, date, time, isAirportPickup };
+            localStorage.setItem('giorizz_trip', JSON.stringify(tripData));
+            window.location.href = 'booking.html';
+        }
+    </script>
+</body>
+</html>

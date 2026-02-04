@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIORIZZ | For Chauffeurs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { blacklane: '#191919', accent: '#ff6b00', lightgray: '#f5f5f5' },
+                    fontFamily: { sans: ['Helvetica Neue', 'Arial', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hero-bg {
+            background-image: url('https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        details[open] summary ~ * { animation: sweep .5s ease-in-out; }
+        @keyframes sweep { 0% {opacity: 0; transform: translateY(-10px)} 100% {opacity: 1; transform: translateY(0)} }
+    </style>
+</head>
+<body class="font-sans text-blacklane flex flex-col min-h-screen bg-white">
+
+    <nav class="bg-white py-4 px-6 fixed w-full z-50 shadow-sm flex justify-between items-center transition-all duration-300">
+        <div class="flex items-center gap-10">
+            <a href="index.html" class="text-2xl font-black tracking-widest uppercase flex items-center gap-2">
+                GIORIZZ <span class="text-accent text-xs align-top hidden md:inline-block font-normal tracking-normal normal-case">Global Service</span>
+            </a>
+            <div class="hidden md:flex gap-6 text-sm font-medium text-gray-600">
+                <a href="index.html" class="hover:text-black transition">Book</a>
+                <a href="fleet.html" class="hover:text-black transition">Fleet</a>
+                <a href="partner.html" class="text-black font-bold transition">For Chauffeurs</a>
+            </div>
+        </div>
+        <div class="flex items-center gap-4 text-sm font-medium">
+            <button class="flex items-center gap-2 hover:text-accent"><i class="fas fa-globe"></i> EN</button>
+            <button class="flex items-center gap-2 border border-gray-300 px-5 py-2 rounded hover:bg-black hover:text-white transition-all" onclick="window.location.href='client-login.html'"><i class="fas fa-user"></i> Sign in</button>
+        </div>
+    </nav>
+
+    <header class="relative h-[70vh] hero-bg flex items-center justify-center">
+        <div class="absolute inset-0 bg-black/60"></div>
+        <div class="relative z-10 text-center text-white px-6 max-w-4xl">
+            <span class="text-accent font-bold tracking-widest uppercase text-sm mb-4 block">Partner with GIORIZZ</span>
+            <h1 class="text-5xl md:text-6xl font-bold mb-6 drop-shadow-lg leading-tight">Grow your business.<br>Drive the global elite.</h1>
+            <p class="text-xl text-gray-200 mb-10 max-w-2xl mx-auto">Join the network that connects professional chauffeurs with high-value clients worldwide. Reliable payments, premium support.</p>
+            <button onclick="window.location.href='partner-application-step1.html'" class="bg-accent hover:bg-orange-600 text-white font-bold py-4 px-10 rounded text-lg transition shadow-lg uppercase tracking-wider">
+                Apply Now
+            </button>
+        </div>
+    </header>
+
+    <section class="py-24 bg-white">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold mb-4">Why partner with GIORIZZ?</h2>
+                <p class="text-gray-500">We take care of the marketing and technology, so you can focus on driving.</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-12">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 text-accent text-2xl shadow-sm"><i class="fas fa-wallet"></i></div>
+                    <h3 class="text-xl font-bold mb-3">Guaranteed Revenue</h3>
+                    <p class="text-gray-600 leading-relaxed">Receive weekly payments with transparent invoicing. High-value airport transfers and hourly bookings.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 text-accent text-2xl shadow-sm"><i class="fas fa-globe-americas"></i></div>
+                    <h3 class="text-xl font-bold mb-3">Global Clientele</h3>
+                    <p class="text-gray-600 leading-relaxed">Access VIPs, corporate executives, and luxury travelers arriving in your city from all over the world.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 text-accent text-2xl shadow-sm"><i class="fas fa-mobile-alt"></i></div>
+                    <h3 class="text-xl font-bold mb-3">Advanced Technology</h3>
+                    <p class="text-gray-600 leading-relaxed">Manage your rides, view earnings, and navigate effortlessly with our dedicated Partner App.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 bg-blacklane text-white">
+        <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+            <div>
+                <h2 class="text-3xl font-bold mb-6">Requirements to Join</h2>
+                <ul class="space-y-6">
+                    <li class="flex items-start gap-4"><i class="fas fa-check-circle text-accent text-xl mt-1"></i><div><strong class="block text-lg">Professional License</strong><p class="text-gray-400 text-sm">Valid NCC license and passenger transport insurance.</p></div></li>
+                    <li class="flex items-start gap-4"><i class="fas fa-check-circle text-accent text-xl mt-1"></i><div><strong class="block text-lg">Premium Vehicles</strong><p class="text-gray-400 text-sm">Black Mercedes-Benz (E-Class, S-Class, V-Class) or equivalent luxury vehicles, max 3 years old.</p></div></li>
+                    <li class="flex items-start gap-4"><i class="fas fa-check-circle text-accent text-xl mt-1"></i><div><strong class="block text-lg">Professional Attire</strong><p class="text-gray-400 text-sm">Dark suit, shirt, and tie are mandatory for all chauffeurs.</p></div></li>
+                </ul>
+            </div>
+            <div class="bg-gray-800 p-8 rounded-lg border border-gray-700">
+                <h3 class="font-bold text-xl mb-6 text-center">Onboarding Process</h3>
+                <div class="space-y-8 relative">
+                    <div class="absolute left-4 top-2 bottom-2 w-0.5 bg-gray-600"></div>
+                    <div class="relative pl-12"><div class="absolute left-0 w-9 h-9 bg-accent rounded-full flex items-center justify-center font-bold text-sm">1</div><h4 class="font-bold">Apply Online</h4><p class="text-gray-400 text-sm">Fill out the form below with your company details.</p></div>
+                    <div class="relative pl-12"><div class="absolute left-0 w-9 h-9 bg-gray-600 rounded-full flex items-center justify-center font-bold text-sm">2</div><h4 class="font-bold">Document Verification</h4><p class="text-gray-400 text-sm">Upload licenses and vehicle documents for our team to review.</p></div>
+                    <div class="relative pl-12"><div class="absolute left-0 w-9 h-9 bg-gray-600 rounded-full flex items-center justify-center font-bold text-sm">3</div><h4 class="font-bold">Start Driving</h4><p class="text-gray-400 text-sm">Download the app and start accepting rides immediately.</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-gray-50">
+        <div class="max-w-3xl mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center mb-12">Frequently Asked Questions</h2>
+            <div class="space-y-4">
+                <details class="group bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden cursor-pointer"><summary class="flex justify-between items-center font-bold p-6">Can anyone become a GIORIZZ partner?<span class="transition group-open:rotate-180"><i class="fas fa-chevron-down text-accent"></i></span></summary><div class="text-gray-600 px-6 pb-6 text-sm leading-relaxed border-t border-gray-100 pt-4">No. We exclusively partner with registered companies and licensed chauffeurs (NCC) who meet our strict quality standards. We do not accept private drivers without proper commercial licensing.</div></details>
+                <details class="group bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden cursor-pointer"><summary class="flex justify-between items-center font-bold p-6">How many rides can I expect?<span class="transition group-open:rotate-180"><i class="fas fa-chevron-down text-accent"></i></span></summary><div class="text-gray-600 px-6 pb-6 text-sm leading-relaxed border-t border-gray-100 pt-4">Ride volume depends on your location, fleet size, and performance rating. Partners with higher ratings and lower cancellation rates receive priority dispatch for high-value bookings.</div></details>
+                <details class="group bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden cursor-pointer"><summary class="flex justify-between items-center font-bold p-6">Which vehicles are accepted?<span class="transition group-open:rotate-180"><i class="fas fa-chevron-down text-accent"></i></span></summary><div class="text-gray-600 px-6 pb-6 text-sm leading-relaxed border-t border-gray-100 pt-4"><strong>Business Class:</strong> Mercedes-Benz E-Class, BMW 5 Series.<br><strong>Business Van:</strong> Mercedes-Benz V-Class.<br><strong>First Class:</strong> Mercedes-Benz S-Class, BMW 7 Series.<br>All vehicles must be black, in excellent condition, and typically less than 3-4 years old.</div></details>
+                <details class="group bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden cursor-pointer"><summary class="flex justify-between items-center font-bold p-6">How do I start?<span class="transition group-open:rotate-180"><i class="fas fa-chevron-down text-accent"></i></span></summary><div class="text-gray-600 px-6 pb-6 text-sm leading-relaxed border-t border-gray-100 pt-4">Simply click the "Apply Now" button at the top of the page.</div></details>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-blacklane text-white py-16 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-4 gap-12 text-sm">
+            <div class="col-span-1 md:col-span-1">
+                <h4 class="text-2xl font-black mb-6 text-white tracking-widest">GIORIZZ</h4>
+                <p class="text-gray-400 leading-relaxed mb-6">The new standard for luxury mobility in Sicily, Italy and worldwide.</p>
+                <div class="flex gap-4">
+                    <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-instagram text-xl"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-linkedin text-xl"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-facebook text-xl"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-bold mb-6 text-white uppercase tracking-wider text-xs">Services</h4>
+                <ul class="space-y-3 text-gray-400">
+                    <li><a href="#" class="hover:text-accent transition">Airport Transfers</a></li>
+                    <li><a href="#" class="hover:text-accent transition">Hourly Service</a></li>
+                    <li><a href="#" class="hover:text-accent transition">Events & Weddings</a></li>
+                    <li><a href="#" class="hover:text-accent transition">Private Jets (Request)</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-6 text-white uppercase tracking-wider text-xs">Company</h4>
+                <ul class="space-y-3 text-gray-400">
+                    <li><a href="#" class="hover:text-accent transition">About Us</a></li>
+                    <li><a href="#" class="hover:text-accent transition">Careers</a></li>
+                    <li><a href="partner.html" class="hover:text-accent transition">Become a Partner</a></li>
+                    <li><a href="terms.html" class="hover:text-accent transition">Terms & Conditions</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-6 text-white uppercase tracking-wider text-xs">Download App</h4>
+                <div class="flex flex-col gap-3">
+                    <button class="bg-gray-800 px-4 py-2 rounded border border-gray-700 hover:border-white hover:bg-gray-700 flex items-center justify-center gap-2 transition"><i class="fab fa-apple text-xl"></i> <span class="text-xs text-left">App Store</span></button>
+                    <button class="bg-gray-800 px-4 py-2 rounded border border-gray-700 hover:border-white hover:bg-gray-700 flex items-center justify-center gap-2 transition"><i class="fab fa-google-play text-xl"></i> <span class="text-xs text-left">Google Play</span></button>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-6xl mx-auto px-6 mt-16 pt-8 border-t border-gray-800 text-center text-xs text-gray-500">
+            <p>&copy; 2026 GIORIZZ Global Service. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

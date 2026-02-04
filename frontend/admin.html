@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIORIZZ | Control Tower</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 
+                        blacklane: '#191919', 
+                        accent: '#ff6b00',
+                        success: '#10B981',
+                        warning: '#F59E0B'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 text-blacklane font-sans">
+
+    <div class="flex h-screen">
+        <aside class="w-64 bg-blacklane text-white flex flex-col hidden md:flex">
+            <div class="p-6 text-2xl font-black tracking-widest uppercase border-b border-gray-800">
+                GIORIZZ <span class="text-accent text-xs block font-normal">Admin Panel</span>
+            </div>
+            <nav class="flex-1 p-4 space-y-2">
+                <a href="#" class="block py-3 px-4 bg-gray-800 rounded text-accent font-bold"><i class="fas fa-list mr-3"></i> Prenotazioni</a>
+                <a href="#" class="block py-3 px-4 text-gray-400 hover:text-white hover:bg-gray-800 rounded transition"><i class="fas fa-users mr-3"></i> Clienti</a>
+                <a href="#" class="block py-3 px-4 text-gray-400 hover:text-white hover:bg-gray-800 rounded transition"><i class="fas fa-id-card mr-3"></i> Autisti</a>
+                <a href="#" class="block py-3 px-4 text-gray-400 hover:text-white hover:bg-gray-800 rounded transition"><i class="fas fa-chart-line mr-3"></i> Finanze</a>
+            </nav>
+            <div class="p-4 border-t border-gray-800">
+                <button onclick="logout()" class="text-sm text-gray-400 hover:text-white w-full text-left">
+                    <i class="fas fa-sign-out-alt mr-2"></i> Esci (Logout)
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto">
+            <header class="bg-white shadow-sm p-6 flex justify-between items-center">
+                <h1 class="text-2xl font-bold">Gestione Corse</h1>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm text-gray-500">Loggato come Admin</span>
+                    <div class="w-10 h-10 bg-accent rounded-full flex items-center justify-center text-white font-bold">A</div>
+                </div>
+            </header>
+
+            <div class="p-8">
+                <div class="grid grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-accent">
+                        <div class="text-gray-500 text-sm uppercase font-bold">In Attesa</div>
+                        <div class="text-3xl font-bold mt-1" id="count-pending">-</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-success">
+                        <div class="text-gray-500 text-sm uppercase font-bold">Confermate</div>
+                        <div class="text-3xl font-bold mt-1" id="count-confirmed">-</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-blacklane">
+                        <div class="text-gray-500 text-sm uppercase font-bold">Incasso Totale</div>
+                        <div class="text-3xl font-bold mt-1" id="total-revenue">€ -</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                        <h2 class="font-bold text-lg">Ultime Richieste</h2>
+                        <button onclick="loadBookings()" class="text-sm text-accent hover:underline"><i class="fas fa-sync-alt"></i> Aggiorna</button>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-xs uppercase text-gray-500">
+                                    <th class="px-6 py-4 font-bold">ID</th>
+                                    <th class="px-6 py-4 font-bold">Cliente / Data</th>
+                                    <th class="px-6 py-4 font-bold">Tragitto</th>
+                                    <th class="px-6 py-4 font-bold">Veicolo</th>
+                                    <th class="px-6 py-4 font-bold">Prezzo</th>
+                                    <th class="px-6 py-4 font-bold">Stato</th>
+                                    <th class="px-6 py-4 font-bold">Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookings-table-body" class="text-sm divide-y divide-gray-100">
+                                <tr>
+                                    <td colspan="7" class="px-6 py-8 text-center text-gray-400">Caricamento dati...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function checkAuth() {
+            const token = localStorage.getItem('giorizz_admin_token');
+            if (!token) window.location.href = 'login.html';
+        })();
+
+        function logout() {
+            if(confirm("Vuoi disconnetterti?")) {
+                localStorage.removeItem('giorizz_admin_token');
+                window.location.href = 'login.html';
+            }
+        }
+
+        async function loadBookings() {
+            try {
+                const response = await fetch('http://localhost:3000/api/prenotazioni');
+                const bookings = await response.json();
+                
+                const tableBody = document.getElementById('bookings-table-body');
+                tableBody.innerHTML = '';
+
+                let pending = 0;
+                let confirmed = 0;
+                let revenue = 0;
+
+                if(bookings.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-gray-400">Nessuna prenotazione trovata.</td></tr>';
+                    return;
+                }
+
+                bookings.forEach(booking => {
+                    if(booking.status === 'PENDING') pending++;
+                    if(booking.status === 'CONFIRMED' || booking.status === 'COMPLETED') { confirmed++; revenue += booking.price; }
+
+                    let statusColor = "bg-yellow-100 text-yellow-800";
+                    if(booking.status === 'CONFIRMED') statusColor = "bg-green-100 text-green-800";
+
+                    const dateObj = new Date(booking.date);
+                    const dateStr = dateObj.toLocaleDateString() + ' ' + dateObj.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+                    // QUI È LA MODIFICA: Mostriamo l'email se c'è, altrimenti un avviso
+                    const clientEmail = booking.email ? `<span class="text-accent font-bold">${booking.email}</span>` : `<span class="text-gray-300 italic">Email non salvata</span>`;
+
+                    const row = `
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 font-bold text-gray-400">#${booking.id}</td>
+                            <td class="px-6 py-4">
+                                <div class="font-bold">${clientEmail}</div>
+                                <div class="text-xs text-gray-500">${dateStr}</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-500"></span> ${booking.pickup}</div>
+                                <div class="flex items-center gap-2 mt-1"><span class="w-2 h-2 rounded-full bg-red-500"></span> ${booking.dropoff}</div>
+                            </td>
+                            <td class="px-6 py-4 font-medium">${booking.vehicleType}</td>
+                            <td class="px-6 py-4 font-bold">€ ${booking.price}</td>
+                            <td class="px-6 py-4"><span class="px-3 py-1 rounded-full text-xs font-bold ${statusColor}">${booking.status}</span></td>
+                            <td class="px-6 py-4">
+                                ${booking.status === 'PENDING' ? 
+                                    `<button onclick="updateStatus(${booking.id}, 'CONFIRMED')" class="bg-blacklane text-white px-3 py-1 rounded text-xs hover:bg-success transition">Accetta</button>` : 
+                                    `<span class="text-gray-400 text-xs"><i class="fas fa-check"></i> Gestita</span>`
+                                }
+                            </td>
+                        </tr>
+                    `;
+                    tableBody.innerHTML += row;
+                });
+
+                document.getElementById('count-pending').innerText = pending;
+                document.getElementById('count-confirmed').innerText = confirmed;
+                document.getElementById('total-revenue').innerText = '€ ' + revenue.toFixed(2);
+
+            } catch (error) { console.error(error); }
+        }
+
+        async function updateStatus(id, newStatus) {
+            if(!confirm("Confermi corsa?")) return;
+            try {
+                await fetch(`http://localhost:3000/api/prenotazioni/${id}`, {
+                    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: newStatus })
+                });
+                loadBookings();
+            } catch (error) { alert("Errore"); }
+        }
+
+        loadBookings();
+    </script>
+</body>
+</html>

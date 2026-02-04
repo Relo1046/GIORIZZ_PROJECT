@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIORIZZ | Secure Payment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: { colors: { blacklane: '#191919', accent: '#ff6b00', lightgray: '#f5f5f5' }, fontFamily: { sans: ['Helvetica Neue', 'Arial', 'sans-serif'] } } } }
+    </script>
+    <style>
+        .input-field { width: 100%; background: #f9fafb; padding: 12px; border: 1px solid #e5e7eb; border-radius: 4px; outline: none; transition: all 0.2s; }
+        .input-field:focus { background: white; border-color: #ff6b00; }
+        .checkmark__circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 2; stroke-miterlimit: 10; stroke: #7ac142; fill: none; animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
+        .checkmark { width: 56px; height: 56px; border-radius: 50%; display: block; stroke-width: 2; stroke: #fff; stroke-miterlimit: 10; margin: 10% auto; box-shadow: inset 0px 0px 0px #7ac142; animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both; }
+        .checkmark__check { transform-origin: 50% 50%; stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards; }
+        @keyframes stroke { 100% { stroke-dashoffset: 0; } } @keyframes scale { 0%, 100% { transform: none; } 50% { transform: scale3d(1.1, 1.1, 1); } } @keyframes fill { 100% { box-shadow: inset 0px 0px 0px 30px #7ac142; } }
+    </style>
+</head>
+<body class="font-sans text-blacklane bg-gray-50 flex flex-col min-h-screen">
+
+    <nav class="bg-white py-4 px-6 border-b border-gray-200">
+        <a href="index.html" class="text-2xl font-black tracking-widest uppercase flex items-center gap-2">GIORIZZ <span class="text-accent text-xs align-top font-normal normal-case">Global</span></a>
+    </nav>
+
+    <div class="bg-white py-6 shadow-sm sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-6 flex justify-between items-center relative">
+            <div class="absolute left-0 top-1/2 w-full h-1 bg-gray-200 -z-10 transform -translate-y-1/2"></div>
+            <div class="flex flex-col items-center bg-white px-2"><div class="w-8 h-8 rounded-full bg-blacklane text-white flex items-center justify-center font-bold text-sm"><i class="fas fa-check"></i></div><span class="text-xs mt-1 font-bold">Ride</span></div>
+            <div class="flex flex-col items-center bg-white px-2"><div class="w-8 h-8 rounded-full bg-blacklane text-white flex items-center justify-center font-bold text-sm"><i class="fas fa-check"></i></div><span class="text-xs mt-1 font-bold">Vehicle</span></div>
+            <div class="flex flex-col items-center bg-white px-2"><div class="w-8 h-8 rounded-full bg-blacklane text-white flex items-center justify-center font-bold text-sm"><i class="fas fa-check"></i></div><span class="text-xs mt-1 font-bold">Details</span></div>
+            <div class="flex flex-col items-center bg-white px-2"><div class="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center font-bold text-sm">4</div><span class="text-xs mt-1 font-bold text-accent">Payment</span></div>
+        </div>
+    </div>
+
+    <main class="max-w-6xl mx-auto px-6 py-10 w-full grid md:grid-cols-3 gap-10 flex-1">
+        <div class="md:col-span-2 space-y-8">
+            <h1 class="text-2xl font-bold">Select Payment Method</h1>
+            <div class="flex gap-4"><button class="flex-1 bg-white border-2 border-blacklane p-4 rounded text-center font-bold shadow-sm"><i class="far fa-credit-card mr-2"></i> Credit Card</button><button class="flex-1 bg-gray-100 border border-gray-200 p-4 rounded text-center text-gray-500 hover:bg-white transition"><i class="fab fa-paypal mr-2"></i> PayPal</button></div>
+            <div class="bg-white p-8 rounded shadow-sm border border-gray-200">
+                <div class="flex justify-between items-center mb-6"><h3 class="font-bold uppercase text-xs text-gray-500 tracking-wider">Card Details</h3><div class="flex gap-2 text-xl text-gray-400"><i class="fab fa-cc-visa"></i><i class="fab fa-cc-mastercard"></i></div></div>
+                <form id="payment-form" onsubmit="event.preventDefault(); confirmPayment();" class="space-y-5">
+                    <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Cardholder Name</label><input type="text" placeholder="NAME ON CARD" required class="input-field uppercase placeholder-gray-400"></div>
+                    <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Card Number</label><div class="relative"><input type="text" placeholder="0000 0000 0000 0000" maxlength="19" required class="input-field pl-10 placeholder-gray-400"><i class="fas fa-lock absolute left-3 top-3 text-gray-400"></i></div></div>
+                    <div class="grid grid-cols-2 gap-4"><div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Expiry Date</label><input type="text" placeholder="MM / YY" maxlength="5" required class="input-field text-center placeholder-gray-400"></div><div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">CVC</label><div class="relative"><input type="password" placeholder="123" maxlength="4" required class="input-field pl-10 placeholder-gray-400"><i class="fas fa-question-circle absolute left-3 top-3 text-gray-400"></i></div></div></div>
+                    <div class="flex items-center gap-3 mt-2"><input type="checkbox" id="save-card" class="accent-blacklane"><label for="save-card" class="text-sm text-gray-600">Save card securely for future bookings</label></div>
+                    <button type="submit" id="pay-btn" class="w-full bg-accent hover:bg-orange-600 text-white font-bold py-4 rounded mt-6 transition shadow-lg uppercase tracking-wider flex justify-center items-center gap-2">PAY & BOOK <span id="btn-amount">...</span></button>
+                    <p class="text-center text-xs text-gray-400 mt-4"><i class="fas fa-lock"></i> Payments are processed securely via Stripe.</p>
+                </form>
+            </div>
+        </div>
+        <div class="md:col-span-1">
+            <div class="bg-white p-6 rounded shadow-lg border-t-4 border-blacklane sticky top-32">
+                <h3 class="font-bold text-lg mb-4">Trip Summary</h3>
+                <div class="h-32 bg-gray-200 rounded mb-4 flex items-center justify-center text-gray-400 text-xs"><i class="fas fa-map mr-2"></i> Map Preview</div>
+                <div class="space-y-4 text-sm">
+                    <div><p class="text-xs text-gray-500 font-bold uppercase">Pickup</p><p class="font-medium" id="sum-pickup">...</p></div>
+                    <div><p class="text-xs text-gray-500 font-bold uppercase">Dropoff</p><p class="font-medium" id="sum-dropoff">...</p></div>
+                    <hr class="border-gray-100">
+                    <div class="flex justify-between items-end pt-2"><span class="font-bold text-gray-600">TOTAL</span><span class="text-2xl font-bold text-blacklane" id="sum-price">...</span></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-blacklane text-white py-12 border-t border-gray-800 mt-auto">
+        <div class="max-w-6xl mx-auto px-6 text-center text-sm text-gray-500">
+            <p>&copy; 2026 GIORIZZ Global Service.</p>
+        </div>
+    </footer>
+
+    <div id="success-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center backdrop-blur-sm">
+        <div class="bg-white p-10 rounded-xl shadow-2xl max-w-md w-full text-center">
+            <div class="checkmark-wrapper"><svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/><path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/></svg></div>
+            <h2 class="text-2xl font-bold mb-2 mt-4">Booking Confirmed!</h2>
+            <p class="text-gray-600 mb-6">Your driver has been notified.</p>
+            <div class="bg-gray-100 p-4 rounded mb-6 text-left text-sm"><p><strong>Booking ID:</strong> <span id="final-id">#...</span></p><p><strong>Status:</strong> <span class="text-green-600 font-bold">Confirmed</span></p></div>
+            <button onclick="finish()" class="w-full bg-blacklane text-white font-bold py-3 rounded hover:bg-gray-800 transition">RETURN TO HOME</button>
+        </div>
+    </div>
+
+    <script>
+        let tripData = {};
+        window.onload = function() {
+            const token = localStorage.getItem('giorizz_client_token');
+            if(!token) { window.location.href = 'client-login.html'; return; }
+            const trip = localStorage.getItem('giorizz_trip');
+            if(!trip) { window.location.href = 'index.html'; return; }
+            tripData = JSON.parse(trip);
+            document.getElementById('sum-pickup').innerText = tripData.pickup;
+            document.getElementById('sum-dropoff').innerText = tripData.dropoff;
+            document.getElementById('sum-price').innerText = tripData.price;
+            document.getElementById('btn-amount').innerText = tripData.price;
+        };
+
+        async function confirmPayment() {
+            const btn = document.getElementById('pay-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            btn.disabled = true;
+            const clientEmail = localStorage.getItem('giorizz_client_email');
+            const priceNumber = parseFloat(tripData.price.replace('€', '').replace(',', '.').trim());
+            const payload = {
+                pickup: tripData.pickup, dropoff: tripData.dropoff, date: tripData.date + ' ' + tripData.time,
+                vehicleType: tripData.vehicleType, price: priceNumber, email: clientEmail,
+                passengerName: tripData.isForGuest ? tripData.guestName : "Self",
+                notes: tripData.notes, flightNumber: tripData.flightNumber
+            };
+            try {
+                const response = await fetch('http://localhost:3000/api/prenotazioni', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                if(result.success) {
+                    document.getElementById('final-id').innerText = "#" + result.booking_id;
+                    document.getElementById('success-modal').classList.remove('hidden');
+                    localStorage.removeItem('giorizz_trip');
+                } else { alert("Error: " + result.message); btn.innerHTML = originalText; btn.disabled = false; }
+            } catch (error) { alert("Server Connection Failed."); btn.innerHTML = originalText; btn.disabled = false; }
+        }
+        function finish() { window.location.href = 'index.html'; }
+    </script>
+</body>
+</html>

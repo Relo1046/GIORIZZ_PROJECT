@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIORIZZ | Sign In</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { blacklane: '#191919', accent: '#ff6b00', lightgray: '#f5f5f5' }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 font-sans text-blacklane flex flex-col min-h-screen">
+
+    <nav class="bg-white py-6 px-6 text-center border-b border-gray-200">
+        <a href="index.html" class="text-3xl font-black tracking-widest uppercase">
+            GIORIZZ <span class="text-accent text-xs align-top font-normal normal-case">Global</span>
+        </a>
+    </nav>
+
+    <div id="booking-alert" class="hidden bg-blacklane text-white text-center py-3 text-sm">
+        <i class="fas fa-info-circle text-accent mr-2"></i> Please sign in or create an account to complete your booking.
+    </div>
+
+    <main class="flex-1 flex items-center justify-center p-6">
+        <div class="bg-white w-full max-w-md p-10 rounded shadow-lg border-t-4 border-accent">
+            
+            <h1 class="text-2xl font-bold mb-6">Sign In</h1>
+
+            <form onsubmit="event.preventDefault(); handleLogin();" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Email Address</label>
+                    <input type="email" id="email" required class="w-full bg-gray-50 p-3 rounded border border-gray-200 focus:bg-white focus:border-accent outline-none transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Password</label>
+                    <input type="password" id="password" required class="w-full bg-gray-50 p-3 rounded border border-gray-200 focus:bg-white focus:border-accent outline-none transition">
+                    <div class="text-right mt-1">
+                        <a href="#" class="text-xs text-gray-400 hover:text-accent">Forgot password?</a>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-blacklane text-white hover:bg-accent font-bold py-4 rounded transition shadow-lg uppercase tracking-wider text-sm">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="mt-8 text-center pt-6 border-t border-gray-100">
+                <p class="text-sm text-gray-600 mb-4">New to GIORIZZ?</p>
+                <a href="signup.html" class="block w-full border-2 border-blacklane text-blacklane font-bold py-3 rounded hover:bg-blacklane hover:text-white transition uppercase text-xs tracking-wider">
+                    Create an Account
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-6 text-xs text-gray-400">
+        &copy; 2026 GIORIZZ Global Service. Secure Login.
+    </footer>
+
+    <script>
+        // CONTROLLO FLUSSO PRENOTAZIONE
+        window.onload = function() {
+            const trip = localStorage.getItem('giorizz_trip');
+            if(trip) {
+                document.getElementById('booking-alert').classList.remove('hidden');
+            }
+        };
+
+        function handleLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // SIMULAZIONE LOGIN (Qui in futuro collegheremo il Backend)
+            // Per ora accettiamo qualsiasi cosa purché non vuota
+            if(email && password) {
+                
+                // Salviamo il token cliente
+                localStorage.setItem('giorizz_client_token', 'logged_in');
+                localStorage.setItem('giorizz_client_email', email); // Salviamo l'email per usarla nel pagamento
+
+                // Animazione bottone
+                const btn = document.querySelector('button[type="submit"]');
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+
+                setTimeout(() => {
+                    // LOGICA DI REINDIRIZZAMENTO
+                    const trip = localStorage.getItem('giorizz_trip');
+                    
+                    if(trip) {
+                        // Se c'è una prenotazione in corso, vai al pagamento
+                        window.location.href = 'payment.html';
+                    } else {
+                        // ALTRIMENTI: Vai alla dashboard (MODIFICATO)
+                        window.location.href = 'client-dashboard.html'; 
+                    }
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>

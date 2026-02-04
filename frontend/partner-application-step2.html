@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIORIZZ | Partner Requirements</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { blacklane: '#191919', accent: '#ff6b00', lightgray: '#f5f5f5' },
+                    fontFamily: { sans: ['Helvetica Neue', 'Arial', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stile per gli elenchi puntati dentro le card */
+        .req-list { list-style-type: disc; padding-left: 1.25rem; margin-top: 0.5rem; color: #6b7280; font-size: 0.875rem; }
+        .req-list li { margin-bottom: 0.25rem; }
+    </style>
+</head>
+<body class="font-sans text-blacklane bg-white flex flex-col min-h-screen">
+
+    <header class="py-6 border-b border-gray-100 flex justify-center relative">
+        <a href="index.html" class="text-2xl font-black tracking-widest uppercase flex items-center gap-2">
+            GIORIZZ <span class="text-accent text-xs align-top font-normal normal-case">Partner</span>
+        </a>
+        <button onclick="history.back()" class="absolute left-6 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-blacklane">
+            <i class="fas fa-arrow-left"></i> Back
+        </button>
+    </header>
+
+    <main class="flex-1 flex flex-col items-center px-6 py-12">
+        <div class="w-full max-w-2xl space-y-8">
+            
+            <div class="text-center">
+                <h1 class="text-3xl font-bold mb-2">Requirements for <span id="location-text" class="text-accent">...</span></h1>
+                <p class="text-gray-500 text-sm">Please review the specific requirements for your operating area.</p>
+            </div>
+
+            <div id="requirements-list" class="bg-gray-50 p-8 rounded-xl border border-gray-100 space-y-8">
+                <div class="text-center text-gray-400"><i class="fas fa-spinner fa-spin"></i> Loading requirements...</div>
+            </div>
+
+            <form onsubmit="event.preventDefault(); goToStep3();" class="pt-4">
+                
+                <label class="flex items-start gap-4 p-4 border border-gray-200 rounded-lg hover:border-blacklane transition cursor-pointer bg-white group">
+                    <div class="pt-0.5">
+                        <input type="checkbox" id="confirm-check" onchange="checkSelection()" class="w-5 h-5 accent-blacklane cursor-pointer">
+                    </div>
+                    <div>
+                        <span class="font-bold text-sm group-hover:text-blacklane">I confirm that I meet all the requirements above.</span>
+                        <p class="text-xs text-gray-500 mt-1">I understand that providing false information regarding licenses or vehicle status will lead to immediate application rejection.</p>
+                    </div>
+                </label>
+
+                <button id="next-btn" type="submit" disabled class="w-full bg-gray-300 text-white font-bold py-4 rounded transition shadow-none cursor-not-allowed uppercase tracking-wider mt-8">
+                    Next Step
+                </button>
+
+            </form>
+
+            <div class="text-center border-t border-gray-100 pt-8 mt-8">
+                <p class="text-sm text-gray-500">Already have a Partner account?</p>
+                <a href="partner-login.html" class="text-accent font-bold hover:underline mt-1 inline-block">Log in to Portal</a>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="py-6 text-center text-xs text-gray-400 border-t border-gray-100">
+        &copy; 2026 GIORIZZ Global Service.
+    </footer>
+
+    <script>
+        const requirementsDB = {
+            "Italy": [
+                { 
+                    icon: "fas fa-car", 
+                    title: "Luxury Fleet Requirements", 
+                    desc: "At least 1 registered luxury vehicle:",
+                    list: [
+                        "Mercedes-Benz E-Class, V-Class, S-Class (or similar luxury equivalent).",
+                        "Vehicle must be Black.",
+                        "Excellent condition (internal/external)."
+                    ]
+                },
+                { 
+                    icon: "fas fa-id-card", 
+                    title: "Driver Documentation & Standards", 
+                    desc: "Each chauffeur must provide:",
+                    list: [
+                        "Standard Driving License (Patente B).",
+                        "<strong>KB Certificate</strong> (Certificato di Abilitazione Professionale) for third-party transport.",
+                        "Registration in the 'Ruolo Conducenti' (Chamber of Commerce).",
+                        "Professional Profile Picture: Must be professional, wearing a suit and tie (mandatory)."
+                    ]
+                },
+                { 
+                    icon: "fas fa-file-contract", 
+                    title: "Vehicle Documentation", 
+                    desc: "For each vehicle you wish to register:",
+                    list: [
+                        "Photo of the vehicle showing the License Plate.",
+                        "Vehicle Registration Document (Libretto di Circolazione).",
+                        "Valid Insurance for passenger transport.",
+                        "Municipal License/Permit (<strong>Licenza NCC</strong>) issued by the municipality."
+                    ]
+                },
+                { 
+                    icon: "fas fa-building", 
+                    title: "Company Registration", 
+                    desc: "Business verification:",
+                    list: [
+                        "We only partner with registered companies (Partita IVA).",
+                        "Valid Chamber of Commerce registration (Visura Camerale)."
+                    ]
+                },
+                { 
+                    icon: "fas fa-language", 
+                    title: "Language Skills", 
+                    desc: "Required skills:",
+                    list: [
+                        "Basic to intermediate proficiency in English is mandatory."
+                    ]
+                }
+            ],
+            // Esempio generico per altri paesi (USA/UK/etc) mantenendo la struttura
+            "default": [
+                { 
+                    icon: "fas fa-car", 
+                    title: "Vehicle Standards", 
+                    desc: "At least 1 luxury vehicle (Sedan/SUV):",
+                    list: ["Black exterior.", "Less than 4 years old.", "Commercial plates."]
+                },
+                { 
+                    icon: "fas fa-id-card", 
+                    title: "Chauffeur License", 
+                    desc: "Valid commercial documentation:",
+                    list: ["Commercial Driver License.", "Chauffeur Permit (local authority).", "Background check clearance."]
+                },
+                { 
+                    icon: "fas fa-shield-alt", 
+                    title: "Insurance", 
+                    desc: "Required coverage:",
+                    list: ["Commercial Liability Insurance.", "Vehicle registration documents."]
+                }
+            ]
+        };
+
+        window.onload = function() {
+            const data = JSON.parse(localStorage.getItem('partner_application_data'));
+            
+            if(!data || !data.country) {
+                window.location.href = 'partner-application-step1.html';
+                return;
+            }
+
+            document.getElementById('location-text').innerText = `${data.city}, ${data.country}`;
+
+            // Seleziona requisiti (Se è Italia usa quelli specifici, altrimenti default)
+            const reqs = requirementsDB[data.country] || requirementsDB["default"];
+            renderRequirements(reqs);
+        };
+
+        function renderRequirements(reqs) {
+            const container = document.getElementById('requirements-list');
+            container.innerHTML = ''; 
+
+            reqs.forEach(req => {
+                // Costruiamo la lista HTML dai dati
+                let listHTML = '';
+                if(req.list && req.list.length > 0) {
+                    listHTML = '<ul class="req-list">';
+                    req.list.forEach(item => {
+                        listHTML += `<li>${item}</li>`;
+                    });
+                    listHTML += '</ul>';
+                }
+
+                const item = `
+                    <div class="flex gap-4 border-b border-gray-100 pb-6 last:border-0 last:pb-0">
+                        <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-accent flex-shrink-0 mt-1">
+                            <i class="${req.icon}"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-blacklane text-lg">${req.title}</h3>
+                            <p class="text-sm text-blacklane font-medium mt-1">${req.desc}</p>
+                            ${listHTML}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += item;
+            });
+        }
+
+        function checkSelection() {
+            const checkbox = document.getElementById('confirm-check');
+            const btn = document.getElementById('next-btn');
+
+            if(checkbox.checked) {
+                btn.disabled = false;
+                btn.classList.remove('bg-gray-300', 'cursor-not-allowed', 'shadow-none');
+                btn.classList.add('bg-blacklane', 'hover:bg-accent', 'shadow-lg');
+            } else {
+                btn.disabled = true;
+                btn.classList.add('bg-gray-300', 'cursor-not-allowed', 'shadow-none');
+                btn.classList.remove('bg-blacklane', 'hover:bg-accent', 'shadow-lg');
+            }
+        }
+
+        function goToStep3() {
+            // MODIFICA: Reindirizzamento effettivo allo Step 3
+            window.location.href = 'partner-application-step3.html';
+        }
+    </script>
+</body>
+</html>

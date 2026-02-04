@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIORIZZ | Partner Onboarding</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#002A20', primaryLight: '#004233', bgMain: '#F5F1EA', bgSec: '#EBE5DB',
+                        accent: '#D4AF37', textMain: '#002A20', success: '#10B981'
+                    },
+                    fontFamily: { sans: ['Helvetica Neue', 'Arial', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #F5F1EA; color: #002A20; }
+        .step-item { padding: 12px 16px; border-left: 4px solid transparent; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; color: #6b7280; }
+        .step-active { border-left-color: #D4AF37; color: #002A20; font-weight: bold; background: #EBE5DB; }
+        .step-locked { opacity: 0.6; cursor: not-allowed; }
+        .step-done { color: #10B981; border-left-color: #10B981; }
+        .input-prem { width: 100%; background-color: #ffffff; padding: 12px; border: 1px solid #ACABA7; border-radius: 4px; outline: none; transition: all 0.2s; }
+        .input-prem:focus { border-color: #D4AF37; box-shadow: 0 0 0 1px #D4AF37; }
+        .input-prem:disabled { background-color: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+        .btn-primary { background-color: #002A20; color: #D4AF37; font-weight: bold; padding: 16px 40px; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s; }
+        .btn-primary:hover { background-color: #004233; color: white; }
+        .btn-primary:disabled { background-color: #ACABA7; color: #fff; cursor: not-allowed; }
+        .btn-secondary { background-color: transparent; color: #ACABA7; font-weight: bold; padding: 16px 30px; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s; }
+        .btn-secondary:hover { color: #002A20; }
+        .file-upload-box { border: 2px dashed #ACABA7; padding: 20px; text-align: center; border-radius: 6px; cursor: pointer; transition: all 0.2s; background: white; }
+        .file-upload-box:hover { border-color: #D4AF37; background: #F5F1EA; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-72 bg-primary text-white flex flex-col hidden md:flex z-10 shadow-xl">
+        <div class="p-6 text-2xl font-black tracking-widest uppercase border-b border-gray-800 text-accent">
+            GIORIZZ <span class="text-white text-xs block font-normal tracking-normal text-gray-400">Partner Portal</span>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4 bg-primary">
+            <div class="px-6 mb-4">
+                <p class="text-xs font-bold text-accent uppercase tracking-wider mb-2">Progress</p>
+                <div class="w-full bg-gray-700 rounded-full h-1.5">
+                    <div id="progress-bar" class="bg-accent h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="progress-text" class="text-right text-xs text-accent font-bold mt-1">0%</p>
+            </div>
+            <nav class="space-y-1 text-gray-300" id="sidebar-nav">
+                </nav>
+        </div>
+        <div class="p-4 border-t border-gray-800 bg-primaryLight">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-8 h-8 bg-accent text-primary rounded-full flex items-center justify-center text-xs font-bold"><i class="fas fa-user"></i></div>
+                <div class="overflow-hidden">
+                    <p class="text-sm font-bold text-white truncate" id="p-name">Partner</p>
+                    <p class="text-xs text-gray-400 truncate" id="p-email">...</p>
+                </div>
+            </div>
+            <button onclick="logout()" class="text-xs text-gray-400 hover:text-white font-bold w-full text-left">LOG OUT</button>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-8 md:p-12 relative bg-bgMain">
+        <div class="max-w-4xl mx-auto">
+            <div id="loading-screen" class="text-center py-20"><i class="fas fa-spinner fa-spin text-4xl text-accent"></i><p class="mt-4 text-gray-500">Loading your profile...</p></div>
+
+            <div id="step-1-container" class="hidden">
+                <div class="mb-10"><span class="text-accent font-bold tracking-widest uppercase text-xs">Step 1 of 8</span><h1 class="text-3xl font-bold mt-2 mb-2 text-primary">Company Information</h1><p class="text-gray-600">Thank you <span id="intro-name" class="font-bold">Partner</span> for choosing GIORIZZ.</p></div>
+                <form onsubmit="event.preventDefault(); saveStep1();" class="space-y-8 bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                    <div><h3 class="font-bold text-lg mb-4 border-b border-gray-100 pb-2 text-primary">Business Details</h3><div class="grid md:grid-cols-2 gap-6"><div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Company Name</label><input type="text" id="companyName" required class="input-prem"></div><div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Legal Form</label><select id="legalForm" required class="input-prem"><option value="" disabled selected>Select...</option><option value="Sole Proprietorship">Sole Proprietorship</option><option value="LLC/Ltd/Srl">LLC / Ltd / Srl</option><option value="Corporation/Spa">Corporation / Spa</option></select></div></div></div>
+                    <div><h3 class="font-bold text-lg mb-4 border-b border-gray-100 pb-2 text-primary">Address</h3><div class="grid md:grid-cols-2 gap-6"><div class="md:col-span-2"><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Street Address</label><input type="text" id="address" required class="input-prem"></div><div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">City</label><input type="text" id="city" required class="input-prem"></div><div class="grid grid-cols-2 gap-4"><div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Postal Code</label><input type="text" id="zip" required class="input-prem"></div><div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Country</label><input type="text" id="country" readonly class="input-prem bg-gray-100 cursor-not-allowed"></div></div></div></div>
+                    <div><h3 class="font-bold text-lg mb-4 border-b border-gray-100 pb-2 text-primary">Fiscal Info</h3><div class="grid md:grid-cols-2 gap-6"><div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Tax ID</label><input type="text" id="taxId" required class="input-prem"></div><div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">VAT Number</label><input type="text" id="vatId" required class="input-prem"></div><div class="md:col-span-2"><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Reg. Number</label><input type="text" id="regNum" required class="input-prem"></div></div></div>
+                    <div class="flex justify-end pt-4 border-t border-gray-100"><button type="submit" id="save-btn-1" class="btn-primary">Save & Next</button></div>
+                </form>
+            </div>
+
+            <div id="step-2-container" class="hidden">
+                <div class="mb-10"><span class="text-accent font-bold tracking-widest uppercase text-xs">Step 2 of 8</span><h1 class="text-3xl font-bold mt-2 mb-2 text-primary">Fleet Information</h1><p class="text-gray-600">Tell us about your fleet.</p></div>
+                <form onsubmit="event.preventDefault(); saveStep2();" class="space-y-6 bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                    <div><label class="block text-sm font-bold text-primary mb-3">Prior GIORIZZ Experience?</label><div class="flex gap-6"><label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="exp" value="Yes" class="accent-primary w-5 h-5"> <span>Yes</span></label><label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="exp" value="No" checked class="accent-primary w-5 h-5"> <span>No</span></label></div></div>
+                    <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Number of Chauffeurs</label><select id="chauffeurs" required class="input-prem"><option value="" disabled selected>Select...</option><option value="1">1 (Sole Driver)</option><option value="2-5">2-5 Chauffeurs</option><option value="6-10">6-10 Chauffeurs</option><option value="11+">11 or more</option></select></div>
+                    <div class="grid md:grid-cols-3 gap-6"><div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">First Class</label><input type="number" id="fc-count" min="0" value="0" class="input-prem"></div><div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Business Class</label><input type="number" id="bc-count" min="0" value="0" class="input-prem"></div><div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Business Vans</label><input type="number" id="bv-count" min="0" value="0" class="input-prem"></div></div>
+                    <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Fleet Description</label><textarea id="fleet-desc" rows="3" placeholder="Brands, models, years" class="input-prem"></textarea></div>
+                    <div class="flex justify-between pt-4 border-t border-gray-100"><button type="button" onclick="showStep(1)" class="btn-secondary">Back</button><button type="submit" id="save-btn-2" class="btn-primary">Save & Next</button></div>
+                </form>
+            </div>
+
+            <div id="step-3-container" class="hidden">
+                <div id="step-3-chauffeur-part">
+                    <div class="mb-10"><span class="text-accent font-bold tracking-widest uppercase text-xs">Step 3 of 8 (Part 1/2)</span><h1 class="text-3xl font-bold mt-2 mb-2 text-primary">First Chauffeur Information</h1><div class="mt-4 p-4 bg-orange-50 text-orange-800 text-sm rounded border border-orange-100 flex gap-3 items-start"><i class="fas fa-exclamation-triangle mt-1"></i><p>First chauffeur must confirm identity.</p></div></div>
+                    <form onsubmit="event.preventDefault(); saveStep3Chauffeur();" class="space-y-6 bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                        <div class="p-4 bg-gray-50 rounded border border-gray-200"><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="same-as-rep" onchange="toggleChauffeurFields()" class="w-5 h-5 accent-primary"><span class="font-bold text-sm">Chauffeur details are the same as authorised representative</span></label></div>
+                        <div id="chauffeur-fields" class="space-y-6 transition-all duration-300">
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Country Code</label><div class="relative"><select id="ch-country-code" class="input-prem appearance-none"></select><i class="fas fa-chevron-down absolute right-4 top-4 text-gray-400 pointer-events-none"></i></div></div>
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Mobile Phone</label><input type="tel" id="ch-phone" class="input-prem"></div>
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Driver Licence ID</label><input type="text" id="ch-license" class="input-prem"></div>
+                        </div>
+                        <div id="step3-error" class="hidden p-3 bg-red-50 text-red-600 text-sm rounded border border-red-200"><i class="fas fa-exclamation-circle mr-2"></i>Please fill in all mandatory chauffeur fields.</div>
+                        <div class="flex justify-between pt-4 border-t border-gray-100"><button type="button" onclick="showStep(2)" class="btn-secondary">Back</button><button type="submit" id="save-btn-3a" class="btn-primary">Next: Vehicle</button></div>
+                    </form>
+                </div>
+                <div id="step-3-vehicle-part" class="hidden">
+                    <div class="mb-10"><span class="text-accent font-bold tracking-widest uppercase text-xs">Step 3 of 8 (Part 2/2)</span><h1 class="text-3xl font-bold mt-2 mb-2 text-primary">First Vehicle Information</h1><p class="text-gray-600">Register first luxury vehicle.</p></div>
+                    <form onsubmit="event.preventDefault(); saveStep3Vehicle();" class="space-y-6 bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Year</label><select id="v-year" required class="input-prem"><option value="" disabled selected>Select Option...</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option></select></div>
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Model</label><select id="v-model" required class="input-prem" onchange="autoSelectClass()"><option value="" disabled selected>Select Option...</option><option value="Mercedes-Benz E-Class">Mercedes-Benz E-Class</option><option value="Mercedes-Benz S-Class">Mercedes-Benz S-Class</option><option value="Mercedes-Benz V-Class">Mercedes-Benz V-Class</option><option value="BMW 5 Series">BMW 5 Series</option><option value="BMW 7 Series">BMW 7 Series</option></select></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Class</label><select id="v-class" required class="input-prem"><option value="" disabled selected>Select Option...</option><option value="Business Class">Business Class</option><option value="First Class">First Class</option><option value="Business Van">Business Van</option></select></div>
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Color</label><select id="v-color" required class="input-prem"><option value="" disabled selected>Select Option...</option><option value="Black">Black</option></select></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Plate</label><input type="text" id="v-plate" required class="input-prem uppercase"></div>
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">VIN</label><input type="text" id="v-vin" required class="input-prem uppercase"></div>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded border border-gray-200 text-sm mt-6">
+                            <h4 class="font-bold text-primary mb-2">Review before submission:</h4>
+                            <p class="text-gray-600 mb-2">Upon clicking "Next", the following information will be submitted for review:</p>
+                            <ul class="list-disc list-inside text-gray-500 mb-2"><li>Company Information</li><li>Fleet Information</li><li>First Chauffeur Information</li><li>First Vehicle Information</li></ul>
+                            <p class="text-gray-600 italic">Please confirm the above provided information is accurate as you will not be able to update it once submitted.</p>
+                        </div>
+                        <div class="flex justify-between pt-4 border-t border-gray-100"><button type="button" onclick="showChauffeurPart()" class="btn-secondary">Back</button><button type="submit" id="save-btn-3b" class="btn-primary">Submit & Continue</button></div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="step-4-container" class="hidden">
+                <div id="step-4-chauffeur-part">
+                    <div class="mb-8 border-b border-accent pb-4"><span class="text-accent font-bold tracking-widest uppercase text-xs">Step 4 of 8 (Part 1/2)</span><h1 class="text-3xl font-bold mt-2 text-primary">Chauffeur Documents</h1><p class="text-gray-600 mt-2">Region: <span id="doc-region" class="font-bold">...</span></p></div>
+                    <form onsubmit="event.preventDefault(); saveStep4Chauffeur();" class="space-y-8 bg-white p-10 rounded shadow-md border-t-4 border-accent">
+                        <div id="chauffeur-docs-list" class="grid md:grid-cols-2 gap-8"></div>
+                        <div class="border-t border-gray-200 pt-6">
+                            <h3 class="font-bold text-primary mb-2">Professional Profile Picture</h3>
+                            <div class="bg-yellow-50 text-yellow-800 text-xs p-3 rounded mb-4 border border-yellow-200"><i class="fas fa-user-tie mr-1"></i> <strong>Requirement:</strong> Front-facing, professional attire (Dark suit - Black/Dark Blue, shirt and tie) mandatory.</div>
+                            <div class="file-upload-box relative"><input type="file" id="docProfilePic" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="updateFileName(this)"><i class="fas fa-camera text-3xl text-gray-300 mb-2"></i><p class="text-sm text-gray-500 font-bold" id="name-docProfilePic">Click to upload photo</p></div>
+                        </div>
+                        <div class="flex justify-between pt-4"><button type="button" onclick="showStep3Vehicle()" class="btn-secondary">Back</button><button type="submit" id="btn-4a" class="btn-primary">Next: Vehicle Docs</button></div>
+                    </form>
+                </div>
+                <div id="step-4-vehicle-part" class="hidden">
+                    <div class="mb-8 border-b border-accent pb-4"><span class="text-accent font-bold tracking-widest uppercase text-xs">Step 4 of 8 (Part 2/2)</span><h1 class="text-3xl font-bold mt-2 text-primary">Vehicle Documents</h1><p class="text-gray-600 mt-2">Upload documentation for your vehicle.</p></div>
+                    <form onsubmit="event.preventDefault(); saveStep4Vehicle();" class="space-y-8 bg-white p-10 rounded shadow-md border-t-4 border-accent">
+                        <div id="vehicle-docs-list" class="grid md:grid-cols-2 gap-8"></div>
+                        <div class="bg-bgMain p-6 rounded border border-accent mt-8"><label class="flex items-start gap-4 cursor-pointer"><input type="checkbox" id="legal-check" class="mt-1 w-5 h-5 accent-primary" onchange="toggleSubmitBtn()"><div class="text-sm text-primary"><span class="font-bold">I certify that all documents uploaded are authentic and valid.</span><br>I understand that providing false information will result in termination.</div></label></div>
+                        <div class="flex justify-between pt-4"><button type="button" onclick="showChauffeurDocs()" class="btn-secondary">Back</button><button type="submit" id="btn-4b" disabled class="btn-primary opacity-50 cursor-not-allowed">Submit Application</button></div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="step-5-container" class="hidden text-center py-20"><div class="w-20 h-20 bg-primary rounded-full flex items-center justify-center mx-auto mb-6 text-accent text-3xl"><i class="fas fa-check"></i></div><h2 class="text-3xl font-bold text-primary">Application Submitted!</h2><p class="text-gray-600 mt-4 max-w-lg mx-auto">Your documents have been sent to our review team.</p></div>
+        </div>
+    </main>
+
+    <script>
+        const token = localStorage.getItem('giorizz_partner_token');
+        const email = localStorage.getItem('giorizz_partner_email');
+        const countryCodesList = ["Afghanistan (+93)", "Italy (+39)", "USA (+1)", "UK (+44)", "France (+33)", "Germany (+49)", "UAE (+971)", "China (+86)"]; 
+        const stepTitles = ["Company Info", "Fleet Info", "Chauffeur & Vehicle", "Documents", "Training", "Contract", "Bank Info", "Summary"];
+
+        // CONFIGURAZIONE DOCUMENTI (ENGLISH)
+        const docConfig = {
+            "Italy": {
+                chauffeur: [
+                    { id: "docDriverLicense", label: "Driver License (Patente B)", icon: "id-card" },
+                    { id: "docKB", label: "Professional License (KB/CAP)", icon: "id-badge" },
+                    { id: "docRuolo", label: "Role of Drivers Registration (Ruolo)", icon: "file-signature" }
+                ],
+                vehicle: [
+                    { id: "docVehicleReg", label: "Vehicle Registration (Libretto)", icon: "book" },
+                    { id: "docNCCLicense", label: "NCC License (Authorisation)", icon: "stamp" },
+                    { id: "docInsurance", label: "Insurance Certificate", icon: "shield-alt" },
+                    { id: "docVehiclePhotos", label: "Vehicle Photos (Ext/Int + Plate)", icon: "images" }
+                ]
+            },
+            "default": {
+                chauffeur: [ { id: "docDriverLicense", label: "Driver License", icon: "id-card" }, { id: "docKB", label: "Chauffeur Permit", icon: "id-badge" } ],
+                vehicle: [ { id: "docVehicleReg", label: "Vehicle Registration", icon: "book" }, { id: "docInsurance", label: "Insurance", icon: "shield-alt" }, { id: "docVehiclePhotos", label: "Vehicle Photos", icon: "images" } ]
+            }
+        };
+
+        if(!token) window.location.href = 'partner-login.html';
+        if(document.getElementById('p-email')) document.getElementById('p-email').innerText = email;
+
+        window.onload = async function() {
+            const select = document.getElementById('ch-country-code');
+            countryCodesList.forEach(c => { const opt = document.createElement('option'); opt.value = c; opt.text = c; if(c.includes("Italy")) opt.selected = true; select.appendChild(opt); });
+
+            try {
+                const response = await fetch(`http://localhost:3000/api/partner-progress?email=${encodeURIComponent(email)}`);
+                const data = await response.json();
+                document.getElementById('loading-screen').classList.add('hidden');
+
+                if(data.success) {
+                    if(document.getElementById('p-name')) document.getElementById('p-name').innerText = data.name;
+                    
+                    const appData = JSON.parse(localStorage.getItem('partner_application_data')) || {};
+                    const country = appData.country || "Italy";
+                    
+                    if(document.getElementById('country')) document.getElementById('country').value = country;
+                    if(document.getElementById('doc-region')) document.getElementById('doc-region').innerText = country;
+                    if(document.getElementById('intro-name')) document.getElementById('intro-name').innerText = data.name;
+                    if(document.getElementById('intro-city')) document.getElementById('intro-city').innerText = appData.city || "Unknown";
+
+                    renderSidebar();
+                    renderDocFields(country);
+                    showStep(data.step);
+                }
+            } catch(e) { document.getElementById('loading-screen').classList.add('hidden'); document.getElementById('step-1-container').classList.remove('hidden'); }
+        };
+
+        function renderSidebar() {
+            const nav = document.getElementById('sidebar-nav');
+            nav.innerHTML = '';
+            stepTitles.forEach((title, index) => {
+                const num = index + 1;
+                nav.innerHTML += `<div class="step-item step-locked" id="nav-step-${num}"><div class="w-6 h-6 rounded-full border border-gray-500 flex items-center justify-center text-xs">${num}</div> ${title}</div>`;
+            });
+        }
+
+        function renderDocFields(country) {
+            const rules = docConfig[country] || docConfig["default"];
+            const cList = document.getElementById('chauffeur-docs-list'); cList.innerHTML = '';
+            rules.chauffeur.forEach(field => { cList.innerHTML += createDocInput(field); });
+            const vList = document.getElementById('vehicle-docs-list'); vList.innerHTML = '';
+            rules.vehicle.forEach(field => { vList.innerHTML += createDocInput(field); });
+        }
+
+        function createDocInput(field) {
+            return `<div><h4 class="font-bold text-sm text-gray-600 mb-2">${field.label}</h4><div class="file-upload-box relative"><input type="file" id="${field.id}" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="updateFileName(this)"><i class="fas fa-${field.icon} text-2xl text-accent mb-2"></i><p class="text-xs text-gray-500" id="name-${field.id}">Click to upload PDF/JPG</p></div></div>`;
+        }
+
+        function updateFileName(input) {
+            const nameDisplay = document.getElementById('name-' + input.id);
+            if(input.files && input.files[0]) { nameDisplay.innerText = input.files[0].name; nameDisplay.classList.add('text-primary', 'font-bold'); }
+        }
+
+        function showStep(step) {
+            for(let i=1; i<=8; i++) {
+                const nav = document.getElementById(`nav-step-${i}`);
+                if(nav) {
+                    if(i < step) { nav.innerHTML = `<div class="w-6 h-6 rounded-full bg-success text-white flex items-center justify-center text-xs"><i class="fas fa-check"></i></div> ${stepTitles[i-1]}`; nav.className = "step-item step-done"; }
+                    else if (i === step) { nav.className = "step-item step-active"; }
+                    else { nav.className = "step-item step-locked"; }
+                }
+                const container = document.getElementById(`step-${i}-container`);
+                if(container) container.classList.add('hidden');
+            }
+            const percent = ((step - 1) / 8) * 100;
+            const pBar = document.getElementById('progress-bar'); if(pBar) pBar.style.width = percent + '%';
+            const pText = document.getElementById('progress-text'); if(pText) pText.innerText = Math.round(percent) + '%';
+
+            const currentContainer = document.getElementById(`step-${step}-container`);
+            if(currentContainer) currentContainer.classList.remove('hidden');
+
+            if(step === 3) showChauffeurPart(); 
+            if(step === 4) showChauffeurDocs(); 
+        }
+
+        // Navigation helpers
+        function showChauffeurPart() { document.getElementById('step-3-chauffeur-part').classList.remove('hidden'); document.getElementById('step-3-vehicle-part').classList.add('hidden'); }
+        function showVehiclePart() { document.getElementById('step-3-chauffeur-part').classList.add('hidden'); document.getElementById('step-3-vehicle-part').classList.remove('hidden'); window.scrollTo(0,0); }
+        function showChauffeurDocs() { document.getElementById('step-4-chauffeur-part').classList.remove('hidden'); document.getElementById('step-4-vehicle-part').classList.add('hidden'); }
+        function showVehicleDocs() { document.getElementById('step-4-chauffeur-part').classList.add('hidden'); document.getElementById('step-4-vehicle-part').classList.remove('hidden'); window.scrollTo(0,0); }
+        function showStep3Vehicle() { showStep(3); showVehiclePart(); }
+
+        function toggleChauffeurFields() {
+            const isChecked = document.getElementById('same-as-rep').checked;
+            const fieldsDiv = document.getElementById('chauffeur-fields');
+            const inputs = fieldsDiv.querySelectorAll('input, select');
+            if(isChecked) { fieldsDiv.classList.add('opacity-50', 'pointer-events-none'); inputs.forEach(input => input.disabled = true); } 
+            else { fieldsDiv.classList.remove('opacity-50', 'pointer-events-none'); inputs.forEach(input => input.disabled = false); }
+        }
+
+        function autoSelectClass() {
+            const model = document.getElementById('v-model').value;
+            const classSelect = document.getElementById('v-class');
+            if(model.includes('S-Class') || model.includes('7 Series')) classSelect.value = 'First Class';
+            else if(model.includes('V-Class')) classSelect.value = 'Business Van';
+            else classSelect.value = 'Business Class';
+        }
+
+        function toggleSubmitBtn() {
+            const btn = document.getElementById('btn-4b');
+            const check = document.getElementById('legal-check');
+            if(check.checked) { btn.disabled = false; btn.classList.remove('opacity-50', 'cursor-not-allowed'); } else { btn.disabled = true; btn.classList.add('opacity-50', 'cursor-not-allowed'); }
+        }
+
+        // --- SAVE FUNCTIONS ---
+        // (Step 1 & 2 omitted for brevity - they remain identical to previous working versions)
+        async function saveStep1() { const btn=document.getElementById('save-btn-1'); btn.innerText='Saving...'; btn.disabled=true; try{ await fetch('http://localhost:3000/api/partner-onboarding-step1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email, companyName:document.getElementById('companyName').value, legalForm:document.getElementById('legalForm').value, address:document.getElementById('address').value, city:document.getElementById('city').value, zip:document.getElementById('zip').value, country:document.getElementById('country').value, taxId:document.getElementById('taxId').value, vatId:document.getElementById('vatId').value, regNum:document.getElementById('regNum').value})}); showStep(2); }catch(e){alert("Error"); btn.disabled=false;} }
+        async function saveStep2() { const btn=document.getElementById('save-btn-2'); btn.innerText='Saving...'; btn.disabled=true; try{ await fetch('http://localhost:3000/api/partner-onboarding-step2',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email, priorExperience:document.querySelector('input[name="exp"]:checked').value, chauffeurCount:document.getElementById('chauffeurs').value, firstClassCount:document.getElementById('fc-count').value, businessClassCount:document.getElementById('bc-count').value, businessVanCount:document.getElementById('bv-count').value, fleetDescription:document.getElementById('fleet-desc').value})}); showStep(3); }catch(e){alert("Error"); btn.disabled=false;} }
+
+        async function saveStep3Chauffeur() {
+            const btn = document.getElementById('save-btn-3a'); 
+            const sameAsRep = document.getElementById('same-as-rep').checked;
+            const phoneCode = document.getElementById('ch-country-code').value; 
+            const phoneNumber = document.getElementById('ch-phone').value; 
+            const license = document.getElementById('ch-license').value;
+
+            // VALIDATION INTERNA (NO ALERT)
+            if(!sameAsRep && (!phoneNumber || !license)) { 
+                document.getElementById('step3-error').classList.remove('hidden'); // MOSTRA ERRORE
+                return; 
+            }
+            document.getElementById('step3-error').classList.add('hidden'); // NASCONDI ERRORE
+            btn.innerText = 'Processing...'; btn.disabled = true;
+
+            const payload = { email, chauffeurSameAsRep: sameAsRep, chauffeurPhoneCode: sameAsRep ? null : phoneCode, chauffeurPhoneNumber: sameAsRep ? null : phoneNumber, chauffeurLicenseId: sameAsRep ? null : license };
+            try {
+                const res = await fetch('http://localhost:3000/api/partner-onboarding-step3', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+                if((await res.json()).success) { showVehiclePart(); } 
+                else { alert("Error saving data"); btn.innerText='Next: Vehicle'; btn.disabled=false; }
+            } catch(e) { alert("Server Error"); btn.innerText='Next: Vehicle'; btn.disabled=false; }
+        }
+
+        async function saveStep3Vehicle() {
+            // NO ALERT CONFIRM, SOLO LOGICA
+            const btn = document.getElementById('save-btn-3b'); btn.innerText = 'Submitting...'; btn.disabled = true;
+            const payload = {
+                email, year: document.getElementById('v-year').value, model: document.getElementById('v-model').value,
+                vClass: document.getElementById('v-class').value, color: document.getElementById('v-color').value,
+                plate: document.getElementById('v-plate').value, vin: document.getElementById('v-vin').value
+            };
+            try {
+                const res = await fetch('http://localhost:3000/api/partner-onboarding-step3-vehicle', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+                if((await res.json()).success) { showStep(4); } else { alert("Error"); btn.disabled=false; btn.innerText="Submit & Continue"; }
+            } catch(e) { alert("Server Error"); }
+        }
+
+        async function saveStep4Chauffeur() {
+            const btn = document.getElementById('btn-4a'); btn.innerText = 'Uploading...'; btn.disabled = true;
+            
+            const formData = new FormData(); 
+            // IMPORTANTE: APPEND EMAIL FIRST for Multer folder creation
+            formData.append('email', email);
+            
+            const inputs = document.getElementById('chauffeur-docs-list').querySelectorAll('input[type="file"]');
+            inputs.forEach(input => { if(input.files[0]) formData.append(input.id, input.files[0]); });
+            const pic = document.getElementById('docProfilePic'); if(pic.files[0]) formData.append('docProfilePic', pic.files[0]);
+            
+            try {
+                const res = await fetch('http://localhost:3000/api/partner-onboarding-step4-chauffeur', {method: 'POST', body: formData});
+                if((await res.json()).success) { 
+                    showVehicleDocs(); // PASSA VISIVAMENTE ALLA PARTE VEICOLO
+                } else { alert("Upload Failed"); btn.innerText = "Next: Vehicle Docs"; btn.disabled = false; }
+            } catch(e) { alert("Server Error"); btn.innerText = "Next: Vehicle Docs"; btn.disabled = false; }
+        }
+
+        async function saveStep4Vehicle() {
+            const btn = document.getElementById('btn-4b'); btn.innerText = 'Submitting Application...'; btn.disabled = true;
+            const formData = new FormData(); 
+            formData.append('email', email); // Append email first!
+            
+            const inputs = document.getElementById('vehicle-docs-list').querySelectorAll('input[type="file"]');
+            inputs.forEach(input => { if(input.files[0]) formData.append(input.id, input.files[0]); });
+            
+            try {
+                const res = await fetch('http://localhost:3000/api/partner-onboarding-step4-vehicle', {method: 'POST', body: formData});
+                if((await res.json()).success) { showStep(5); } else { alert("Upload Failed"); btn.innerText = "Submit Application"; btn.disabled = false; }
+            } catch(e) { alert("Server Error"); }
+        }
+
+        function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+    </script>
+</body>
+</html>

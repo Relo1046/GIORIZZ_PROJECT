@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIORIZZ | Partner Application</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { blacklane: '#191919', accent: '#ff6b00', lightgray: '#f5f5f5' },
+                    fontFamily: { sans: ['Helvetica Neue', 'Arial', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans text-blacklane bg-white flex flex-col min-h-screen">
+
+    <header class="py-6 border-b border-gray-100 flex justify-center">
+        <a href="index.html" class="text-2xl font-black tracking-widest uppercase flex items-center gap-2">
+            GIORIZZ <span class="text-accent text-xs align-top font-normal normal-case">Partner</span>
+        </a>
+    </header>
+
+    <main class="flex-1 flex flex-col items-center justify-center px-6">
+        <div class="w-full max-w-md space-y-8">
+            
+            <div class="text-center">
+                <h1 class="text-3xl font-bold mb-2">Select Operation Area</h1>
+                <p class="text-gray-500 text-sm">Where do you provide your chauffeur services?</p>
+            </div>
+
+            <form onsubmit="event.preventDefault(); goToNextStep();" class="space-y-6">
+                
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Country</label>
+                    <div class="relative">
+                        <select id="country" onchange="populateCities()" class="w-full bg-gray-50 p-4 pr-10 rounded border border-gray-200 focus:bg-white focus:border-accent outline-none appearance-none transition font-medium">
+                            <option value="" disabled selected>Select Country</option>
+                            <option value="Italy">Italy</option>
+                            <option value="USA">United States</option>
+                            <option value="UK">United Kingdom</option>
+                            <option value="France">France</option>
+                            <option value="Germany">Germany</option>
+                            <option value="UAE">United Arab Emirates</option>
+                        </select>
+                        <i class="fas fa-chevron-down absolute right-4 top-5 text-gray-400 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-2">City</label>
+                    <div class="relative">
+                        <select id="city" onchange="checkSelection()" disabled class="w-full bg-gray-100 p-4 pr-10 rounded border border-gray-200 text-gray-400 outline-none appearance-none transition font-medium cursor-not-allowed">
+                            <option value="" disabled selected>Select Country first</option>
+                        </select>
+                        <i class="fas fa-chevron-down absolute right-4 top-5 text-gray-400 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <button id="next-btn" type="submit" disabled class="w-full bg-gray-300 text-white font-bold py-4 rounded transition shadow-none cursor-not-allowed uppercase tracking-wider mt-8">
+                    Next
+                </button>
+
+            </form>
+
+                <div class="text-center border-t border-gray-100 pt-8 mt-8">
+                    <p class="text-sm text-gray-500">Already have a Partner account?</p>
+                    <a href="partner-login.html" class="text-accent font-bold hover:underline mt-1 inline-block">Log in to Portal</a>
+                </div>
+
+        </div>
+    </main>
+
+    <footer class="py-6 text-center text-xs text-gray-400 border-t border-gray-100">
+        &copy; 2026 GIORIZZ Global Service.
+    </footer>
+
+    <script>
+        // Database città (Simulato)
+        const citiesByCountry = {
+            "Italy": ["Rome", "Milan", "Syracuse", "Florence", "Venice", "Naples", "Catania"],
+            "USA": ["New York", "Los Angeles", "Miami", "Chicago", "San Francisco"],
+            "UK": ["London", "Manchester", "Edinburgh"],
+            "France": ["Paris", "Nice", "Lyon"],
+            "Germany": ["Berlin", "Munich", "Frankfurt"],
+            "UAE": ["Dubai", "Abu Dhabi"]
+        };
+
+        function populateCities() {
+            const countrySelect = document.getElementById('country');
+            const citySelect = document.getElementById('city');
+            const selectedCountry = countrySelect.value;
+            const btn = document.getElementById('next-btn');
+
+            // Reset città
+            citySelect.innerHTML = '<option value="" disabled selected>Select City</option>';
+            citySelect.disabled = true;
+            citySelect.classList.add('bg-gray-100', 'text-gray-400', 'cursor-not-allowed');
+            citySelect.classList.remove('bg-gray-50', 'text-blacklane', 'focus:bg-white', 'focus:border-accent');
+            
+            // Disabilita bottone
+            btn.disabled = true;
+            btn.classList.add('bg-gray-300', 'cursor-not-allowed', 'shadow-none');
+            btn.classList.remove('bg-blacklane', 'hover:bg-accent', 'shadow-lg');
+
+            if(selectedCountry && citiesByCountry[selectedCountry]) {
+                // Abilita città
+                citySelect.disabled = false;
+                citySelect.classList.remove('bg-gray-100', 'text-gray-400', 'cursor-not-allowed');
+                citySelect.classList.add('bg-gray-50', 'text-blacklane', 'focus:bg-white', 'focus:border-accent');
+
+                // Popola opzioni
+                citiesByCountry[selectedCountry].forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.text = city;
+                    citySelect.appendChild(option);
+                });
+            }
+        }
+
+        function checkSelection() {
+            const citySelect = document.getElementById('city');
+            const btn = document.getElementById('next-btn');
+
+            if(citySelect.value) {
+                btn.disabled = false;
+                btn.classList.remove('bg-gray-300', 'cursor-not-allowed', 'shadow-none');
+                btn.classList.add('bg-blacklane', 'hover:bg-accent', 'shadow-lg');
+            }
+        }
+
+        function goToNextStep() {
+            const country = document.getElementById('country').value;
+            const city = document.getElementById('city').value;
+
+            // Salva i dati per lo step successivo
+            localStorage.setItem('partner_application_data', JSON.stringify({
+                country: country,
+                city: city
+            }));
+
+            // MODIFICA: Reindirizzamento effettivo allo Step 2
+            window.location.href = 'partner-application-step2.html';
+        }
+    </script>
+</body>
+</html>

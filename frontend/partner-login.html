@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIORIZZ | Partner Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: { colors: { blacklane: '#191919', accent: '#ff6b00' }, fontFamily: { sans: ['Helvetica Neue', 'Arial', 'sans-serif'] } } } }
+    </script>
+</head>
+<body class="font-sans text-blacklane bg-gray-50 flex flex-col min-h-screen">
+
+    <header class="bg-blacklane py-4 px-6 shadow-sm flex justify-between items-center">
+        <a href="index.html" class="text-2xl font-black tracking-widest uppercase flex items-center gap-2 text-white">
+            GIORIZZ <span class="text-accent text-xs align-top font-normal normal-case">Partner</span>
+        </a>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center p-6">
+        <div class="bg-white w-full max-w-md p-10 rounded shadow-lg border-t-4 border-accent">
+            
+            <h1 class="text-2xl font-bold mb-6">Partner Login</h1>
+
+            <form onsubmit="event.preventDefault(); handleLogin();" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Email Address</label>
+                    <input type="email" id="email" required class="w-full bg-gray-50 p-3 rounded border border-gray-200 focus:bg-white focus:border-accent outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Password</label>
+                    <input type="password" id="password" required class="w-full bg-gray-50 p-3 rounded border border-gray-200 focus:bg-white focus:border-accent outline-none">
+                    <div class="text-right mt-1">
+                        <a href="#" class="text-xs text-gray-400 hover:text-accent">Forgot password?</a>
+                    </div>
+                </div>
+
+                <button type="submit" id="login-btn" class="w-full bg-blacklane text-white hover:bg-accent font-bold py-4 rounded transition shadow-lg uppercase tracking-wider text-sm">
+                    Log In
+                </button>
+            </form>
+
+            <div class="mt-8 text-center pt-6 border-t border-gray-100">
+                <p class="text-sm text-gray-600 mb-4">Not a partner yet?</p>
+                <a href="partner.html" class="block w-full border-2 border-blacklane text-blacklane font-bold py-3 rounded hover:bg-blacklane hover:text-white transition uppercase text-xs tracking-wider">
+                    Apply Now
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        async function handleLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('login-btn');
+            
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
+            btn.disabled = true;
+
+            try {
+                // CHIAMATA AL SERVER (Dobbiamo creare questa rotta nel prossimo step)
+                const response = await fetch('http://localhost:3000/api/partner-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const result = await response.json();
+
+                if(result.success) {
+                    // Salva token partner
+                    localStorage.setItem('giorizz_partner_token', 'true');
+                    localStorage.setItem('giorizz_partner_email', email);
+                    localStorage.setItem('giorizz_partner_name', result.name);
+                    
+                    window.location.href = 'partner-dashboard.html'; // Prossimo file da creare
+                } else {
+                    alert("Login Failed: " + result.message);
+                    btn.innerHTML = 'Log In';
+                    btn.disabled = false;
+                }
+
+            } catch (error) {
+                console.error(error);
+                alert("Server Connection Error");
+                btn.innerHTML = 'Log In';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
